@@ -12,8 +12,8 @@ API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai"
 
 # Separasi Layer Data Warehouse (Staging vs Production)
-STAGING_TABLE_ID = "euromedica-495509.database.conversation_ehl_esc_esl"
-PROD_TABLE_ID = "euromedica-495509.raw.staging_conversation_ehl_esc_esl"
+STAGING_TABLE_ID = "euromedica-495509.raw.staging_conversation_ehl_esc_esl" 
+PROD_TABLE_ID = "euromedica-495509.database.conversation_ehl_esc_esl"
 
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
