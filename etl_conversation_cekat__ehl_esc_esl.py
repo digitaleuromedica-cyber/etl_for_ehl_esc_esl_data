@@ -175,35 +175,44 @@ def load_to_staging(file_path, client):
 
 def upsert_to_production(client):
     """Menjalankan logika UPSERT murni berbasis ID ke tabel produksi"""
+    # query = f"""
+    #     -- 1. Hapus data lama di tabel produksi yang ID-nya match dengan data baru/update di staging
+    #     DELETE FROM `{PROD_TABLE_ID}`
+    #     WHERE id IN (SELECT id FROM `{STAGING_TABLE_ID}`);
+
+    #     -- 2. Masukkan semua data baru/update dari staging ke tabel produksi dengan TIMESTAMP() function
+    #     INSERT INTO `{PROD_TABLE_ID}`
+    #     SELECT 
+    #         CAST(id AS STRING) as id,
+    #         CAST(notes AS STRING) as notes,
+    #         CAST(labels AS STRING) as labels,
+    #         CAST(inbox_id AS STRING) as inbox_id,
+    #         CAST(contact_id AS STRING) as contact_id,
+    #         TIMESTAMP(CAST(created_at AS STRING)) as created_at,
+    #         CAST(inbox_name AS STRING) as inbox_name,
+    #         IF(resolved_at IS NULL, NULL, TIMESTAMP(CAST(resolved_at AS STRING))) as resolved_at,
+    #         CAST(contact_name AS STRING) as contact_name,
+    #         CAST(last_message AS STRING) as last_message,
+    #         CAST(stage_status AS STRING) as stage_status,
+    #         CAST(contact_phone AS STRING) as contact_phone,
+    #         CAST(first_message AS STRING) as first_message,
+    #         CAST(handled_by_id AS STRING) as handled_by_id,
+    #         CAST(platform_type AS STRING) as platform_type,
+    #         CAST(resolved_by_id AS STRING) as resolved_by_id,
+    #         CAST(additional_data AS STRING) as additional_data,
+    #         CAST(handled_by_name AS STRING) as handled_by_name,
+    #         CAST(resolved_by_name AS STRING) as resolved_by_name,
+    #         CAST(created_at_wib AS DATETIME) as created_at_wib
+    #     FROM `{STAGING_TABLE_ID}`;
+    # """
     query = f"""
         -- 1. Hapus data lama di tabel produksi yang ID-nya match dengan data baru/update di staging
         DELETE FROM `{PROD_TABLE_ID}`
         WHERE id IN (SELECT id FROM `{STAGING_TABLE_ID}`);
 
-        -- 2. Masukkan semua data baru/update dari staging ke tabel produksi dengan TIMESTAMP() function
+        -- 2. Masukkan semua data baru/update dari staging ke tabel produksi
         INSERT INTO `{PROD_TABLE_ID}`
-        SELECT 
-            CAST(id AS STRING) as id,
-            CAST(notes AS STRING) as notes,
-            CAST(labels AS STRING) as labels,
-            CAST(inbox_id AS STRING) as inbox_id,
-            CAST(contact_id AS STRING) as contact_id,
-            TIMESTAMP(CAST(created_at AS STRING)) as created_at,
-            CAST(inbox_name AS STRING) as inbox_name,
-            IF(resolved_at IS NULL, NULL, TIMESTAMP(CAST(resolved_at AS STRING))) as resolved_at,
-            CAST(contact_name AS STRING) as contact_name,
-            CAST(last_message AS STRING) as last_message,
-            CAST(stage_status AS STRING) as stage_status,
-            CAST(contact_phone AS STRING) as contact_phone,
-            CAST(first_message AS STRING) as first_message,
-            CAST(handled_by_id AS STRING) as handled_by_id,
-            CAST(platform_type AS STRING) as platform_type,
-            CAST(resolved_by_id AS STRING) as resolved_by_id,
-            CAST(additional_data AS STRING) as additional_data,
-            CAST(handled_by_name AS STRING) as handled_by_name,
-            CAST(resolved_by_name AS STRING) as resolved_by_name,
-            CAST(created_at_wib AS DATETIME) as created_at_wib
-        FROM `{STAGING_TABLE_ID}`;
+        SELECT * FROM `{STAGING_TABLE_ID}`;
     """
     print(f"⏳ Menjalankan SQL UPSERT (Merge) ke tabel produksi {PROD_TABLE_ID}...")
     query_job = client.query(query)
