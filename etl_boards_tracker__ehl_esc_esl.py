@@ -20,9 +20,9 @@ HEADERS = {
 # Mapping Name -> ID untuk menghindari error 500 dari endpoint list boards API
 # Note: Ganti ID-nya sesuai dengan hasil dari GET /api/crm/boards
 BOARD_CONFIG = {
-    "Tracker ESC": "REPLACE_WITH_TRACKER_ESC_ID",
-    "Tracker ESL": "REPLACE_WITH_TRACKER_ESL_ID",
-    "Tracker Eurohairlab": "REPLACE_WITH_TRACKER_EUROHAIRLAB_ID"
+    "Tracker ESC": "3f155efe-39fc-4c71-bdc1-61592194b22c",
+    "Tracker ESL": "ccad8c00-54e5-4426-856f-f4cc3bb7bd90",
+    "Tracker Eurohairlab": "9a58f3e8-31f2-4013-bac9-287bd8e1b48f"
 }
 
 # Tentukan board mana saja yang ingin dieksekusi berdasarkan namanya
