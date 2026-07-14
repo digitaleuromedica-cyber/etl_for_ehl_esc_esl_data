@@ -41,3 +41,19 @@ jobs:
     # 5. Jalankan ETL Cekat Pertama: Boards Tracker EHL, ESC, & ESL
     - name: Run Cekat Boards Tracker Script
       run: python etl_boards_tracker__ehl_esc_esl.py
+
+      # 6. Jalankan ETL Cekat Kedua: All Boards Cekat
+    - name: Run All Boards Cekat Script
+      run: python etl_all_boards_cekat_ehl_esc_esl.py
+
+      # 7. Jalankan ETL Cekat Ketiga: Boards Calendar Cekat
+    - name: Run Boards Calendar Cekat Script
+      run: python etl_boards_calendar_ehl_esc_esl.py
+
+      # 8. Jalankan ETL Cekat Keempat: Conversation Cekat
+    - name: Run Conversation Cekat Script
+      run: python etl_conversation_cekat__ehl_esc_esl.py
+
+      # 9. Jalankan ETL Cekat Kelima: Boards Calendar Cekat
+    - name: Run Messages Cekat Script
+      run: python etl_messages_cekat_ads__ehl_esc_esl.py
