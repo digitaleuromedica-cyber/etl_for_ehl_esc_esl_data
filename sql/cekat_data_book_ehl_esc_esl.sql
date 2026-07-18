@@ -18,16 +18,20 @@ clean_msisdn(msisdn ANY TYPE) AS
 with
 
 fact_transaction as (
-  select 
+    select 
       cast(transaction_date as date) transaction_date, 
-      brand,
+      case 
+        when company = 'European Slimming Centre' then 'ESC'
+        when company = 'EUROSKINLAB' then 'ESL'
+        when company = 'EUROHAIRLAB' then 'EHL'
+      end as brand,
       clean_msisdn(contact_no) contact_no,
       count(*) num_trx,
       sum(collection) total_collection
     FROM `euromedica-495509.database.fact_transaction_esc_esl` t
     left join  euromedica-495509.database.dim_customer c on t.customer_number = c.customer_number
     where transaction_date >= '2026-01-01'
-    and brand in ('ESC','ESL')
+    and company in ('European Slimming Centre','EUROSKINLAB','EUROHAIRLAB')
     and collection > 0
     group by 1,2,3
 
