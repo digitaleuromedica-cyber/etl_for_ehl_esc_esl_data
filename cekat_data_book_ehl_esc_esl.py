@@ -1,8 +1,8 @@
 from pathlib import Path
 
+import google.auth
 import gspread
 from google.cloud import bigquery
-from google.oauth2.service_account import Credentials
 
 # ---------------------------
 # CONFIGURATION
@@ -37,14 +37,11 @@ print(f"{len(df)} rows loaded.")
 # GOOGLE SHEETS
 # ---------------------------
 
-scopes = [
-    "https://www.googleapis.com/auth/spreadsheets",
-    "https://www.googleapis.com/auth/drive",
-]
-
-creds = Credentials.from_service_account_file(
-    SERVICE_ACCOUNT_FILE,
-    scopes=scopes,
+creds, _ = default(
+    scopes=[
+        "https://www.googleapis.com/auth/spreadsheets",
+        "https://www.googleapis.com/auth/drive",
+    ]
 )
 
 gc = gspread.authorize(creds)
