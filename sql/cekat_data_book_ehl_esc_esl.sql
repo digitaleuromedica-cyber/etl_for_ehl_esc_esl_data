@@ -80,7 +80,7 @@ FROM booking b
 LEFT JOIN fact_transaction t
   ON clean_msisdn(b.phone) = t.contact_no
  AND t.transaction_date BETWEEN DATE(b.created_at)
-                           AND DATE_ADD(DATE(b.created_at), INTERVAL 7 DAY)
+                           AND DATE_ADD(DATE(b.created_at), INTERVAL 30 DAY)
  AND t.brand = b.business
 QUALIFY ROW_NUMBER() OVER (
   PARTITION BY b.phone, b.created_at
