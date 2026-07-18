@@ -3,6 +3,7 @@ from pathlib import Path
 import google.auth
 import gspread
 from google.cloud import bigquery
+from google.auth import default
 
 # ---------------------------
 # CONFIGURATION
