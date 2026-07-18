@@ -80,7 +80,7 @@ df = df.replace(
 df = df.fillna("")
 
 df["created_at"] = pd.to_datetime(df["created_at"], errors="coerce").dt.date
-df["collection"] = pd.to_numeric(df["collection"], errors="coerce").astype("Int64")
+df["collection"] = pd.to_numeric(df["collection"], errors="coerce")
 
 values = [df.columns.tolist()] + df.values.tolist()
 
