@@ -57,7 +57,18 @@ worksheet.clear()
 
 print("Uploading data...")
 
-values = [df.columns.tolist()] + df.fillna("").astype(str).values.tolist()
+# Convert any datetime columns to strings
+for col in df.columns:
+    if pd.api.types.is_datetime64_any_dtype(df[col]):
+        df[col] = df[col].dt.strftime("%Y-%m-%d %H:%M:%S")
+
+# Replace missing values
+df = df.fillna("")
+
+# Convert everything to string
+df = df.astype(str)
+
+values = [df.columns.tolist()] + df.values.tolist()
 
 worksheet.update(
     values=values,
