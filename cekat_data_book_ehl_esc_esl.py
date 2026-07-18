@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pandas as pd
 import google.auth
 import gspread
 from google.cloud import bigquery
