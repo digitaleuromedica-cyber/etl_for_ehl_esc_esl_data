@@ -28,15 +28,8 @@ sql_file = Path("sql/cekat_data_book_ehl_esc_esl.sql")
 query = sql_file.read_text(encoding="utf-8")
 
 print("Running SQL...")
-bq.query(query).result()
-print("SQL completed.")
 
-print("Loading final table...")
-
-df = bq.query(f"""
-SELECT *
-FROM `{OUTPUT_TABLE}`
-""").to_dataframe()
+df = bq.query(query).to_dataframe()
 
 print(f"{len(df)} rows loaded.")
 
