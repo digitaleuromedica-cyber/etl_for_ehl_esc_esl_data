@@ -14,6 +14,7 @@ on:
           - 'etl_boards_calendar_ehl_esc_esl.py'
           - 'etl_conversation_cekat__ehl_esc_esl.py'
           - 'etl_messages_cekat_ads__ehl_esc_esl.py'
+          - 'cekat_data_book_ehl_esc_esl.py'
           - 'Jalankan Semua Script Cekat AI'
 
 # 🌟 TAMBAHKAN BLOK ENV DI SINI JUGA
