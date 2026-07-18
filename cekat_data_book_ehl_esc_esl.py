@@ -23,11 +23,7 @@ SERVICE_ACCOUNT_FILE = "service-account.json"
 
 bq = bigquery.Client(project=PROJECT_ID)
 
-sql_file = (
-    Path(__file__).parent.parent
-    / "sql"
-    / "cekat_data_book_ehl_esc_esl.sql"
-)
+sql_file = Path("sql/cekat_data_book_ehl_esc_esl.sql")
 
 query = sql_file.read_text(encoding="utf-8")
 
