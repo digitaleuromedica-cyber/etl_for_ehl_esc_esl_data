@@ -79,7 +79,7 @@ df = df.replace(
 
 df = df.fillna("")
 
-df["created_at"] = pd.to_datetime(df["created_at"])
+df["created_at"] = pd.to_datetime(df["created_at"], errors="coerce").dt.strftime("%Y-%m-%d")
 df["collection"] = pd.to_numeric(df["collection"], errors="coerce")
 
 values = [df.columns.tolist()] + df.values.tolist()
