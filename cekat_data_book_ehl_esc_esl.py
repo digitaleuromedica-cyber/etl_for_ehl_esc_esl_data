@@ -63,11 +63,21 @@ for col in df.columns:
     if pd.api.types.is_datetime64_any_dtype(df[col]):
         df[col] = df[col].dt.strftime("%Y-%m-%d %H:%M:%S")
 
-# Replace missing values
-df = df.fillna("")
 
-# Convert everything to string
+# Convert every column to string first
 df = df.astype(str)
+
+# Replace the string representations of missing values
+df = df.replace(
+    {
+        "None": "",
+        "nan": "",
+        "NaT": "",
+        "<NA>": "",
+    }
+)
+
+df = df.fillna("")
 
 values = [df.columns.tolist()] + df.values.tolist()
 
