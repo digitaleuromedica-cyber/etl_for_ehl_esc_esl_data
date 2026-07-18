@@ -72,8 +72,9 @@ df = df.astype(str)
 values = [df.columns.tolist()] + df.values.tolist()
 
 worksheet.update(
-    values=values,
-    range_name="A1"
+    values,
+    "A1",
+    value_input_option="RAW"
 )
 
 print("Finished.")
