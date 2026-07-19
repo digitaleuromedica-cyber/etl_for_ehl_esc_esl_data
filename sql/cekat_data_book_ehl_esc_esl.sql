@@ -71,7 +71,7 @@ SELECT
   b.business,
   CAST(b.created_at AS DATE) AS date_clean,
   CASE
-    WHEN b.conv_status IS NOT NULL OR b.collection > 0 THEN 1
+    WHEN b.conv_status IS NOT NULL OR b.collection > 0 OR visit = 'Show'  THEN 1
     ELSE 0
   END AS visit_count,
   location,
