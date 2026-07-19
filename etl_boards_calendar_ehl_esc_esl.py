@@ -76,7 +76,7 @@ def extract_and_clean_cekat():
 
     # Convert dates
     df['created_at'] = pd.to_datetime(df['created_at'], errors='coerce').dt.date
-    df['booking_date'] = pd.to_datetime(df['Date'], errors='coerce').dt.date
+    df['booking_date'] = pd.to_datetime(df['Date'], errors='coerce',format='mixed', utc=True).dt.date
 
     # Clean Collection
     df['raw_collection'] = df['Collection'].astype(str).str.replace(',', '', regex=False)
@@ -105,7 +105,7 @@ def extract_and_clean_cekat():
         return None
 
     if 'New Visit' in df.columns and 'New Visit Label Options' in df.columns:
-        df['visit'] = df.apply(lambda r: get_dynamic_label(r, 'New Visit', 'New Visit Label Options'), axis=1)
+        df['visit'] = df.apply(lambda r: get_dynamic_label(r, ' Visit', ' Visit Label Options'), axis=1)
     else:
         df['visit'] = None
 
