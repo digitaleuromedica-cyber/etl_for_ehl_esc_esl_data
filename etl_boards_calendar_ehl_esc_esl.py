@@ -104,7 +104,7 @@ def extract_and_clean_cekat():
                     return opt.get('name')
         return None
 
-    if 'New Visit' in df.columns and 'New Visit Label Options' in df.columns:
+    if ' Visit' in df.columns and ' Visit Label Options' in df.columns:
         df['visit'] = df.apply(lambda r: get_dynamic_label(r, ' Visit', ' Visit Label Options'), axis=1)
     else:
         df['visit'] = None
