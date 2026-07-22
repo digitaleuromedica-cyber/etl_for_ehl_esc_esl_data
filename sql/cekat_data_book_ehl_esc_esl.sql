@@ -70,10 +70,6 @@ SELECT
   b.visit,
   b.business,
   CAST(b.created_at AS DATE) AS date_clean,
-  CASE
-    WHEN b.conv_status IS NOT NULL OR b.collection > 0 OR visit = 'Show'  THEN 1
-    ELSE 0
-  END AS visit_count,
   location,
   b.conv_status
 FROM booking b
@@ -102,7 +98,12 @@ case
     else conv_status end as conv_status,
   business,
   date_clean,
-  visit_count,
+    CASE
+      WHEN collection > 0 THEN 1
+      WHEN visit = 'Show' THEN 1
+      WHEN conv_status is not null then 1
+    ELSE 0
+  END AS visit_count,
   location
 from cekat_booking
 order by business, created_at
