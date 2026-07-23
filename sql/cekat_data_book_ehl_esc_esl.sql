@@ -101,7 +101,7 @@ case
     CASE
       WHEN collection > 0 THEN 1
       WHEN visit = 'Show' THEN 1
-      WHEN conv_status is not null then 1
+      WHEN conv_status in ('New','Trial') then 1
     ELSE 0
   END AS visit_count,
   location
