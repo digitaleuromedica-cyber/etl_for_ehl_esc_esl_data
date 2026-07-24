@@ -67,7 +67,7 @@ SELECT
     WHEN b.collection = 0 AND t.total_collection IS NOT NULL THEN t.total_collection
     ELSE b.collection
   END AS collection,
-  b.visit,
+  COALESCE(NULLIF(b.visit, ''), d.visit) visit,
   b.business,
   CAST(b.created_at AS DATE) AS date_clean,
   location,
@@ -78,6 +78,10 @@ LEFT JOIN fact_transaction t
  AND t.transaction_date BETWEEN DATE(b.created_at)
                            AND DATE_ADD(DATE(b.created_at), INTERVAL 7 DAY)
  AND t.brand = b.business
+LEFT JOIN  `euromedica-495509.testing.book_data_esc_ehl_esl` d 
+  on clean_msisdn(b.phone) = clean_msisdn(d.phone)
+  and CAST(b.created_at AS DATE) = DATE(PARSE_DATETIME('%Y-%m-%d %H:%M:%S', d.created_at))
+  and b.business = d.brand
 QUALIFY ROW_NUMBER() OVER (
   PARTITION BY b.phone, b.created_at
   ORDER BY t.transaction_date
