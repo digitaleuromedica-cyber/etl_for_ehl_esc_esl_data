@@ -37,13 +37,13 @@ def extract_and_clean_conversations():
     # end_date = today_dt.strftime('%Y-%m-%d')                             
     # start_date = (today_dt - timedelta(days=2)).strftime('%Y-%m-%d')  
 
-    end_date = (today_dt - timedelta(days=1)).strftime('%Y-%m-%d')  
+    #end_date = (today_dt - timedelta(days=1)).strftime('%Y-%m-%d')  
     start_date = (today_dt - timedelta(days=1)).strftime('%Y-%m-%d')  
     
     params = {
         "limit": LIMIT,
-        "start_date": start_date,
-        "end_date": end_date
+        "start_date": start_date
+        #"end_date": end_date
     }
     
     url = f"{BASE_URL}/api/conversations"
