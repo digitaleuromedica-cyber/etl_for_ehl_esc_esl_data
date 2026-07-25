@@ -22,7 +22,8 @@ HEADERS = {
 EXCLUDE_BOARDS = [
     'Leads', 'Sempvrna', 'Sempvrna Plaza Kalibata',
     'Tracker ESC', 'Tracker ESL', 'Tracker Eurohairlab',
-    'Data Book ESC', 'Data Book EHL', 'Data Book ESL'
+    'Data Book ESC', 'Data Book EHL', 'Data Book ESL','IG Eurohairlab (On Dev)', 
+    'IG ESC (On Dev)', 'IG ESL (On Dev)', 'Calender IG ESL', 'Calender IG ESC', 'Calender IG EUROHAIRLAB'
 ]
 
 # =========================
@@ -104,8 +105,8 @@ def extract_and_clean_cekat():
                     return opt.get('name')
         return None
 
-    if ' Visit' in df.columns and ' Visit Label Options' in df.columns:
-        df['visit'] = df.apply(lambda r: get_dynamic_label(r, ' Visit', ' Visit Label Options'), axis=1)
+    if 'Visit' in df.columns and 'Visit Label Options' in df.columns:
+        df['visit'] = df.apply(lambda r: get_dynamic_label(r, 'Visit', 'Visit Label Options'), axis=1)
     else:
         df['visit'] = None
 
