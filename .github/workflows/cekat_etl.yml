@@ -57,7 +57,3 @@ jobs:
       # 9. Jalankan ETL Cekat Kelima: Boards Calendar Cekat
     - name: Run Messages Cekat Script
       run: python etl_messages_cekat_ads__ehl_esc_esl.py
-
-      # 10. Jalankan ETL Cekat Keenam: Query data booking ke report Gsheet
-    - name: Run Cekat Data Book Script
-      run: python cekat_data_book_ehl_esc_esl.py
