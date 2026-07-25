@@ -98,11 +98,15 @@ def extract_and_clean_cekat():
         val_list = row.get(value_col)
         opt_list = row.get(options_col)
         
-        if isinstance(val_list, list) and len(val_list) > 0 and isinstance(opt_list, list):
-            target_id = str(val_list[0])
-            for opt in opt_list:
-                if isinstance(opt, dict) and str(opt.get('id')) == target_id:
-                    return opt.get('name')
+        if isinstance(val_list, list) and isinstance(opt_list, list):
+            target_ids = {str(v) for v in val_list}
+            names = [
+                opt.get("name")
+                for opt in opt_list
+                if isinstance(opt, dict) and str(opt.get("id")) in target_ids
+            ]
+            return ", ".join(names) if names else None
+            
         return None
 
     if 'Visit' in df.columns and 'Visit Label Options' in df.columns:
