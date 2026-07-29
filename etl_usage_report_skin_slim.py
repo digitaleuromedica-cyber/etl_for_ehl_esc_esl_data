@@ -25,14 +25,14 @@ def etl_erp_to_parquet():
 
     session = requests.Session()
     session.post(LOGIN_URL, data={"usr": USERNAME, "pwd": PASSWORD}).raise_for_status()
-
-     FILTERS = {
+    
+    FILTERS = {
         "company": "SKIN+ DEI",
         "from_date": from_date.strftime("%Y-%m-%d"),
         "to_date": to_date.strftime("%Y-%m-%d"),
         "item_group": "All",
         "territory": None
-     }
+    }
 
     print(f"📡 Mengambil data: {FILTERS['from_date']} s/d {FILTERS['to_date']}")
     response = session.post(REPORT_URL, json=payload)
