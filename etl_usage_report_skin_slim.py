@@ -34,6 +34,12 @@ def etl_erp_to_parquet():
         "territory": None
     }
 
+    payload = {
+        "report_name": REPORT_NAME,
+        "filters": json.dumps(FILTERS),
+        "ignore_prepared_report": 1
+    }
+
     print(f"📡 Mengambil data: {FILTERS['from_date']} s/d {FILTERS['to_date']}")
     response = session.post(REPORT_URL, json=payload)
     response.raise_for_status()
