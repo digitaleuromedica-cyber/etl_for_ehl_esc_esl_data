@@ -78,13 +78,13 @@ def transform_bq(client):
         CREATE OR REPLACE TABLE `euromedica-495509.database.usage_report_skin_slim` AS
         SELECT DISTINCT *
         FROM `euromedica-495509.database.usage_report_skin_slim`
-        WHERE DATE(transaction_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
+        WHERE DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
 
         UNION ALL
 
         SELECT DISTINCT * EXCEPT(_extracted_at)
         FROM `euromedica-495509.raw.raw_usage_skin_slim`
-        WHERE DATE(transaction_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
+        WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
 
         ORDER BY transaction_date DESC
     """
