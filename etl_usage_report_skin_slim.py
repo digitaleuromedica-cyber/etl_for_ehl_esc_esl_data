@@ -86,12 +86,12 @@ def transform_bq(client):
         FROM `euromedica-495509.raw.raw_usage_skin_slim`
         WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
 
-        ORDER BY transaction_date DESC
+        ORDER BY usage_date DESC
     """
     print("⏳ Menjalankan transformasi SQL di BigQuery...")
     query_job = client.query(query)
     query_job.result()
-    print("🎉 Transformasi sukses! Tabel fact_transaction telah diperbarui.")
+    print("🎉 Transformasi sukses! Tabel usage_report telah diperbarui.")
 
 if __name__ == "__main__":
     # Autentikasi otomatis membaca file json kredensial yang disiapkan oleh GitHub Actions
