@@ -17,7 +17,7 @@ REPORT_NAME = "Usage Report"
 def etl_erp_to_parquet():
     # Menggunakan datetime hari ini (karena dijalankan harian oleh cron)
     execution_date = datetime.utcnow()
-    from_date = (execution_date - relativedelta(months=2)).replace(day=1)
+    from_date = (execution_date - relativedelta(months=18)).replace(day=1)
     to_date = execution_date
 
     # Di GitHub Actions, kita bisa simpan langsung di folder workspace saat ini
