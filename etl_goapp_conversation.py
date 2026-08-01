@@ -94,7 +94,7 @@ def extract_and_clean_goapp():
     df['utm_source'] = df['referral'].apply(lambda x: x.get('utm_source') if isinstance(x, dict) else None)
     df['utm_campaign'] = df['referral'].apply(lambda x: x.get('utm_campaign') if isinstance(x, dict) else None)
 
-    df = df.drop(columns=['conversation_fields'])
+    df = df.drop(columns=['conversation_fields','report_data','queue','operator','assigned_to','initiated_by','parties','referral'])
 
     
     file_path = f"goapp_conversation_{execution_date}.parquet"
