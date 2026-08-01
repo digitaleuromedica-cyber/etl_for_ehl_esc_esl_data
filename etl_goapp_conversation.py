@@ -125,5 +125,5 @@ if __name__ == "__main__":
     client = bigquery.Client()
     
     saved_file = extract_and_clean_goapp()
-    # if saved_file:
-    #     load_to_bq(saved_file, client)
+    if saved_file:
+        load_to_bq(saved_file, client)
