@@ -94,6 +94,7 @@ def extract_and_clean_goapp():
     df['utm_source'] = df['referral'].apply(lambda x: x.get('utm_source') if isinstance(x, dict) else None)
     df['utm_campaign'] = df['referral'].apply(lambda x: x.get('utm_campaign') if isinstance(x, dict) else None)
     df['channel_name'] = df['channel'].apply(lambda x: x.get('name') if isinstance(x, dict) else None)
+    df['clinic_name'] = df['report_data'].apply(lambda x: x.get('clinic_name', [{}])[0].get('name')if isinstance(x, dict) and x.get('clinic_name')else None)
 
     df = df.drop(columns=['conversation_fields','report_data','queue','operator','assigned_to','initiated_by','parties','referral','channel'])
 
