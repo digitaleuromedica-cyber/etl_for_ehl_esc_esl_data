@@ -21,7 +21,7 @@ HEADERS = {
 url = f"{BASE_URL}/v2/server/conversation/conversation/updates"
 
 params = {
-    "created_at": "2026-06-01"
+    "created_at": "2026-07-29"
 }
 
 response = requests.get(
