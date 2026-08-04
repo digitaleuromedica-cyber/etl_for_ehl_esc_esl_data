@@ -16,6 +16,7 @@ on:
           - 'etl_messages_cekat_ads__ehl_esc_esl.py'
           - 'etl_usage_report_skin_slim.py'
           - 'etl_goapp_conversation.py'
+          - 'etl_usage_report_esc_esl_ehl.py'
           - 'Jalankan Semua Script Cekat AI'
 
 # 🌟 TAMBAHKAN BLOK ENV DI SINI JUGA
@@ -76,3 +77,7 @@ jobs:
     - name: Jalankan ETL Goapp Conversation
       if: github.event.inputs.etl_script == 'etl_goapp_conversation.py' || github.event.inputs.etl_script == 'Jalankan Semua Script Cekat AI'
       run: python etl_goapp_conversation.py
+
+    - name: Jalankan ETL Usage Report ESC ESL EHL
+      if: github.event.inputs.etl_script == 'etl_usage_report_esc_esl_ehl.py' || github.event.inputs.etl_script == 'Jalankan Semua Script Cekat AI'
+      run: python etl_usage_report_esc_esl_ehl.py
