@@ -16,12 +16,12 @@ REPORT_NAME = "Usage Report"
 
 def etl_erp_to_parquet():
     # Menggunakan datetime hari ini (karena dijalankan harian oleh cron)
-    # execution_date = datetime.utcnow()
-    # from_date = (execution_date - relativedelta(months=1)).replace(day=1)
-    # to_date = execution_date
+    execution_date = datetime.utcnow()
+    from_date = (execution_date - relativedelta(months=1)).replace(day=1)
+    to_date = execution_date
 
-    from_date = datetime(2024, 7, 1, 0, 0, 0)
-    to_date = datetime(2024, 12, 31, 23, 59, 59)
+    # from_date = datetime(2024, 7, 1, 0, 0, 0)
+    # to_date = datetime(2024, 12, 31, 23, 59, 59)
 
     # Di GitHub Actions, kita bisa simpan langsung di folder workspace saat ini
     file_path = f"usage_history_up_to_{to_date.strftime('%Y%m%d')}.parquet"
@@ -76,25 +76,25 @@ def load_parquet_to_bq(file_path, client):
     job.result()
     print(f"🚀 Berhasil memuat {job.output_rows} baris ke BigQuery.")
 
-# def transform_bq(client):
-#     query = """
-#         CREATE OR REPLACE TABLE `euromedica-495509.database.usage_report_skin_slim` AS
-#         SELECT DISTINCT *
-#         FROM `euromedica-495509.database.usage_report_skin_slim`
-#         WHERE DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
+def transform_bq(client):
+    query = """
+        CREATE OR REPLACE TABLE `euromedica-495509.database.usage_report_skin_slim` AS
+        SELECT DISTINCT *
+        FROM `euromedica-495509.database.usage_report_skin_slim`
+        WHERE DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
 
-#         UNION ALL
+        UNION ALL
 
-#         SELECT DISTINCT * EXCEPT(_extracted_at)
-#         FROM `euromedica-495509.raw.raw_usage_skin_slim`
-#         WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
+        SELECT DISTINCT * EXCEPT(_extracted_at)
+        FROM `euromedica-495509.raw.raw_usage_skin_slim`
+        WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
 
-#         ORDER BY usage_date DESC
-#     """
-#     print("⏳ Menjalankan transformasi SQL di BigQuery...")
-#     query_job = client.query(query)
-#     query_job.result()
-#     print("🎉 Transformasi sukses! Tabel usage_report telah diperbarui.")
+        ORDER BY usage_date DESC
+    """
+    print("⏳ Menjalankan transformasi SQL di BigQuery...")
+    query_job = client.query(query)
+    query_job.result()
+    print("🎉 Transformasi sukses! Tabel usage_report telah diperbarui.")
 
 if __name__ == "__main__":
     # Autentikasi otomatis membaca file json kredensial yang disiapkan oleh GitHub Actions
@@ -105,4 +105,4 @@ if __name__ == "__main__":
     saved_file = etl_erp_to_parquet()
     if saved_file:
         load_parquet_to_bq(saved_file, client)
-        # transform_bq(client)
+        transform_bq(client)
