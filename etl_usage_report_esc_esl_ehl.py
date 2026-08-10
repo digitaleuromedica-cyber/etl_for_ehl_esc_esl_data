@@ -28,7 +28,7 @@ ACCOUNTS = [
 
 def extract_erp_dynamic():
     execution_date = datetime.utcnow()
-    from_date = (execution_date - relativedelta(months=1)).replace(day=1)
+    from_date = (execution_date - relativedelta(months=8)).replace(day=1)
     to_date = execution_date
 
     print(f"📅 Periode ETL (Rolling Window): {from_date.strftime('%Y-%m-%d')} s/d {to_date.strftime('%Y-%m-%d')}")
