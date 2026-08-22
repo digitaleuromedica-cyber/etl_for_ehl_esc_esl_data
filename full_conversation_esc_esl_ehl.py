@@ -14,8 +14,8 @@ headers = {"Authorization": f"Bearer {API_KEY}"}
 
 # Atur rentang tanggal sesuai kebutuhan Anda (format: YYYY-MM-DD)
 today_dt = datetime.utcnow()
-start_date_str = "2026-08-06"
-end_date_str = "2026-08-10"
+start_date_str = "2026-08-11"
+end_date_str = "2026-08-15"
 
 all_messages = []
 current_page = 1
