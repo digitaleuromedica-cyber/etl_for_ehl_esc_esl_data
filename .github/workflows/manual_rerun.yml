@@ -85,4 +85,4 @@ jobs:
 
     - name: Jalankan Full Conversation ESC ESL EHL
       if: github.event.inputs.etl_script == 'full_conversation_esc_esl_ehl.py'
-      run: python full_conversation_essc_esl_ehl.py
+      run: python full_conversation_esc_esl_ehl.py
