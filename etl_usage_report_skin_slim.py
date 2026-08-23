@@ -79,13 +79,13 @@ def load_parquet_to_bq(file_path, client):
 def transform_bq(client):
     query = """
         CREATE OR REPLACE TABLE `euromedica-495509.database.usage_report_skin_slim` AS
-        SELECT *
+        SELECT `usage_ref`, `usage_date`, `outlet`, `cust_name`, `doctor`, `doctor_nik`, `nurse`, `nurse_nik`, `second_nurse`, `beautician`, `beautician_nik`, `second_beautician`, `therapist`, `therapist_nik`, `second_therapist`, `usage_type`, `outstanding_amount`, `doctor_point_earned`, `beautician_point_earned`, `nurse_point_earned`, `therapist_point_earned`, `usage_status`, `invoice_ref`, `sku`, `item_name`, `used_value`, `used_qty`, `extend_invoice_id`, `income_account`, `invoice_date`, `remarks`, `created_by`, `cust_number`, `inv_used_value`, `order_type`, `delivery_note_status`, `sii_name`, `item_option_name`, `delivery_note_id`, `delivery_note_docstatus`, `duration`, `doctor_point`, `doctor_commission`, `nurse_point`, `nurse_commission`, `beautician_point`, `beautician_commission`, `therapist_point`, `therapist_commission`
         FROM `euromedica-495509.database.usage_report_skin_slim`
         WHERE DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
 
         UNION ALL
 
-        SELECT * EXCEPT(_extracted_at)
+        SELECT `usage_ref`, `usage_date`, `outlet`, `cust_name`, `doctor`, `doctor_nik`, `nurse`, `nurse_nik`, `second_nurse`, `beautician`, `beautician_nik`, `second_beautician`, `therapist`, `therapist_nik`, `second_therapist`, `usage_type`, `outstanding_amount`, `doctor_point_earned`, `beautician_point_earned`, `nurse_point_earned`, `therapist_point_earned`, `usage_status`, `invoice_ref`, `sku`, `item_name`, `used_value`, `used_qty`, `extend_invoice_id`, `income_account`, `invoice_date`, `remarks`, `created_by`, `cust_number`, `inv_used_value`, `order_type`, `delivery_note_status`, `sii_name`, SAFE_CAST(item_option_name AS FLOAT64) AS item_option_name, `delivery_note_id`, `delivery_note_docstatus`, `duration`, `doctor_point`, `doctor_commission`, `nurse_point`, `nurse_commission`, `beautician_point`, `beautician_commission`, `therapist_point`, `therapist_commission`
         FROM `euromedica-495509.raw.raw_usage_skin_slim`
         WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
 
