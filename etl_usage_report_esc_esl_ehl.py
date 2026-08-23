@@ -28,8 +28,8 @@ ACCOUNTS = [
 
 def extract_erp_dynamic():
     execution_date = datetime.utcnow()
-    from_date = datetime(2024, 1, 1, 0, 0, 0)
-    to_date = datetime(2024, 12, 31, 23, 59, 59)
+    from_date = datetime(2025, 1, 1, 0, 0, 0)
+    to_date = datetime(2025, 12, 31, 23, 59, 59)
     # from_date = (execution_date - relativedelta(months=2)).replace(day=1)
     # to_date = execution_date
 
