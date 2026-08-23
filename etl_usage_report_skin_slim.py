@@ -18,10 +18,10 @@ def etl_erp_to_parquet():
     # Menggunakan datetime hari ini (karena dijalankan harian oleh cron)
     execution_date = datetime.utcnow()
     # from_date = (execution_date - relativedelta(months=1)).replace(day=1)
-    # to_date = execution_date
+    to_date = execution_date
 
-    from_date = datetime(2025, 7, 1, 0, 0, 0)
-    to_date = datetime(2025, 12, 31, 23, 59, 59)
+    from_date = datetime(2026, 1, 1, 0, 0, 0)
+    #to_date = datetime(2025, 12, 31, 23, 59, 59)
 
     # Di GitHub Actions, kita bisa simpan langsung di folder workspace saat ini
     file_path = f"usage_history_up_to_{to_date.strftime('%Y%m%d')}.parquet"
