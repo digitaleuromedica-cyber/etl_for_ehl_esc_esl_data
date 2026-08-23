@@ -28,9 +28,9 @@ ACCOUNTS = [
 
 def extract_erp_dynamic():
     execution_date = datetime.utcnow()
-    from_date = datetime(2026, 1, 1, 0, 0, 0)
+    #from_date = datetime(2026, 1, 1, 0, 0, 0)
     #to_date = datetime(2026, 12, 31, 23, 59, 59)
-    # from_date = (execution_date - relativedelta(months=2)).replace(day=1)
+    from_date = (execution_date - relativedelta(months=2)).replace(day=1)
     to_date = execution_date
 
     print(f"📅 Periode ETL (Rolling Window): {from_date.strftime('%Y-%m-%d')} s/d {to_date.strftime('%Y-%m-%d')}")
@@ -120,27 +120,25 @@ def load_data_to_staging(all_data, client):
         os.remove(temp_parquet)
     return True
 
-# def transform_bq(client):
-#     query = f"""
-#         CREATE OR REPLACE TABLE `{PROD_TABLE_ID}` AS
-#         SELECT *
-#         FROM `{PROD_TABLE_ID}`
-#         WHERE DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH))
+def transform_bq(client):
+    query = f"""
+        CREATE OR REPLACE TABLE `{PROD_TABLE_ID}` AS
+        SELECT `usage_ref`, `usage_date`, `outlet`, `cust_name`, `doctor`, `doctor_nik`, `nurse`, `nurse_nik`, `second_nurse`, `beautician`, `beautician_nik`, `second_beautician`, `therapist`, `therapist_nik`, `second_therapist`, `usage_type`, `outstanding_amount`, `doctor_point_earned`, `beautician_point_earned`, `nurse_point_earned`, `therapist_point_earned`, `usage_status`, `invoice_ref`, `sku`, `item_name`, `used_value`, `used_qty`, `extend_invoice_id`, `income_account`, `invoice_date`, `remarks`, `created_by`, `cust_number`, `inv_used_value`, `order_type`, `delivery_note_status`, `sii_name`,  SAFE_CAST(item_option_name AS FLOAT64) AS item_option_name, `delivery_note_id`, `delivery_note_docstatus`, `doctor_point`, `doctor_commission`, `nurse_point`, `nurse_commission`, `beautician_point`, `beautician_commission`, `therapist_point`, `therapist_commission`, `duration`
+        FROM `{PROD_TABLE_ID}`
+        WHERE usage_date != '' and (DATE(usage_date) <= LAST_DAY(DATE_SUB(CURRENT_DATE(), INTERVAL 2 MONTH)))
 
-#         UNION ALL
+        UNION ALL
 
-#         -- Menggunakan EXCEPT untuk membuang kolom internal, dan REPLACE untuk mengubah tipe project menjadi FLOAT64
-#         SELECT * EXCEPT(_company, _year, _month, _extracted_at)
-#             REPLACE(SAFE_CAST(project AS FLOAT64) AS project)
-#         FROM `{RAW_TABLE_ID}`
-#         WHERE DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH)
+        SELECT `usage_ref`, `usage_date`, `outlet`, `cust_name`, `doctor`, `doctor_nik`, `nurse`, `nurse_nik`, `second_nurse`, `beautician`, `beautician_nik`, `second_beautician`, `therapist`, `therapist_nik`, `second_therapist`, `usage_type`, `outstanding_amount`, `doctor_point_earned`, `beautician_point_earned`, `nurse_point_earned`, `therapist_point_earned`, `usage_status`, `invoice_ref`, `sku`, `item_name`, `used_value`, `used_qty`, `extend_invoice_id`, `income_account`, `invoice_date`, `remarks`, `created_by`, `cust_number`, `inv_used_value`, `order_type`, `delivery_note_status`, `sii_name`,  SAFE_CAST(item_option_name AS FLOAT64) AS item_option_name, `delivery_note_id`, `delivery_note_docstatus`, `doctor_point`, `doctor_commission`, `nurse_point`, `nurse_commission`, `beautician_point`, `beautician_commission`, `therapist_point`, `therapist_commission`, `duration`
+        FROM `{RAW_TABLE_ID}`
+        WHERE usage_date != '' and (DATE(usage_date) >= DATE_TRUNC(DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH), MONTH))
 
-#         ORDER BY usage_date DESC
-#     """
-#     print(f"⏳ Menjalankan transformasi SQL Incremental ke {PROD_TABLE_ID}...")
-#     query_job = client.query(query)
-#     query_job.result()
-#     print("🎉 Transformasi sukses! Tabel usage_report_esc_esl_ehl telah diperbarui dengan aman.")
+        ORDER BY usage_date DESC
+    """
+    print(f"⏳ Menjalankan transformasi SQL Incremental ke {PROD_TABLE_ID}...")
+    query_job = client.query(query)
+    query_job.result()
+    print("🎉 Transformasi sukses! Tabel usage_report_esc_esl_ehl telah diperbarui dengan aman.")
 
 if __name__ == "__main__":
     bq_client = bigquery.Client()
@@ -148,5 +146,5 @@ if __name__ == "__main__":
     # Alur Eksekusi Pipeline: Extract -> Load Staging -> Transform Prod
     extracted_data = extract_erp_dynamic()
     load_data_to_staging(extracted_data, bq_client)
-    # if load_data_to_staging(extracted_data, bq_client):
-    #     transform_bq(bq_client)
+    if load_data_to_staging(extracted_data, bq_client):
+        transform_bq(bq_client)
