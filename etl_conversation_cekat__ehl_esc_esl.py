@@ -141,7 +141,8 @@ def extract_and_clean_conversations():
     
     # Convert timestamp columns to string (for BigQuery load compatibility)
     df['created_at'] = pd.to_datetime(df['created_at']).dt.strftime('%Y-%m-%d %H:%M:%S.%f')
-    df['resolved_at'] = pd.to_datetime(df['resolved_at']).dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+    #df['resolved_at'] = pd.to_datetime(df['resolved_at']).dt.strftime('%Y-%m-%d %H:%M:%S.%f')
+    df['resolved_at'] = pd.to_datetime(df['resolved_at'],format='mixed').dt.strftime('%Y-%m-%d %H:%M:%S.%f')
     df['created_at_wib'] = df['created_at_wib'].dt.strftime('%Y-%m-%d %H:%M:%S.%f')
 
     print(f"Total baris unik siap disimpan: {len(df)}")
