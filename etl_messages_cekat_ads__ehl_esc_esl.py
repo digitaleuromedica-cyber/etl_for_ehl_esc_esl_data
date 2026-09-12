@@ -158,4 +158,4 @@ if __name__ == "__main__":
     bq_client = bigquery.Client()
     saved_parquet = extract_messages_cekat()
     if saved_parquet:
-        load_staging_only(saved_parquet, bq_client)
+        load_staging_and_upsert(saved_parquet, bq_client)
