@@ -12,6 +12,7 @@ from google.cloud.exceptions import NotFound
 # =========================
 API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai/api/messages"
+MAIN_TABLE_ID = "euromedica-495509.raw.ads_cekat_ehl_esc_esl"
 STAGING_TABLE_ID = "euromedica-495509.raw.ads_cekat_staging_ehl_esc_esl"
 
 HEADERS = {
@@ -102,7 +103,7 @@ def extract_messages_cekat():
     return file_path
 
 
-def load_staging_only(file_path, client):
+def load_staging_and_upsert(file_path, client):
     if not file_path or not os.path.exists(file_path):
         print("ℹ️ Skip proses load karena file parquet kosong atau tidak ditemukan.")
         return
@@ -117,6 +118,34 @@ def load_staging_only(file_path, client):
         load_job = client.load_table_from_file(f, STAGING_TABLE_ID, job_config=job_config)
     load_job.result()
     print(f"📥 Berhasil menulis data baru ke staging: {STAGING_TABLE_ID}")
+
+    # Check apakah tabel utama sudah ada
+    try:
+        client.get_table(MAIN_TABLE_ID)
+        table_exists = True
+    except NotFound:
+        table_exists = False
+
+    if not table_exists:
+        print(f"🗂️ Tabel utama `{MAIN_TABLE_ID}` belum ada. Membuat tabel baru dari staging...")
+        create_query = f"CREATE TABLE `{MAIN_TABLE_ID}` AS SELECT * FROM `{STAGING_TABLE_ID}`"
+        client.query(create_query).result()
+        print(f"🎉 Sukses membuat tabel utama awal.")
+    else:
+# 2. FIX LOGIC MERGE: Menggunakan pola Delete-then-Insert murni berbasis ID
+        upsert_query = f"""
+            -- Hapus data lama di tabel utama yang ID-nya masuk dalam update terbaru di staging
+            DELETE FROM `{MAIN_TABLE_ID}`
+            WHERE id IN (SELECT id FROM `{STAGING_TABLE_ID}`);
+
+            -- Masukkan seluruh data baru/ter-update dari staging ke tabel utama
+            -- Menggunakan REPLACE agar tipe data ads_data diubah ke STRING tanpa merubah urutan kolom
+            INSERT INTO `{MAIN_TABLE_ID}`
+            SELECT * REPLACE (SAFE_CAST(interactive AS INT64) AS interactive, CAST(ads_data AS STRING) AS ads_data, CAST(NULL AS INT64) AS location)
+            FROM `{STAGING_TABLE_ID}`;
+        """
+        client.query(upsert_query).result()
+        print(f"🚀 Data Upserted successfully into `{MAIN_TABLE_ID}`.")
 
     # Bersihkan file lokal runner
     if os.path.exists(file_path):
