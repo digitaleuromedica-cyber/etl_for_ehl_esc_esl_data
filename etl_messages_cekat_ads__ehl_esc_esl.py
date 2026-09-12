@@ -34,11 +34,11 @@ def extract_messages_cekat():
     
     # Mengganti logical_date Airflow dengan datetime UTC harian murni
     today_dt = datetime.utcnow()
-    # start_date_str = (today_dt - timedelta(days=2)).strftime('%Y-%m-%d')
-    # end_date_str = today_dt.strftime('%Y-%m-%d')
+    start_date_str = (today_dt - timedelta(days=2)).strftime('%Y-%m-%d')
+    end_date_str = today_dt.strftime('%Y-%m-%d')
 
-    start_date_str = '2026-09-01'
-    end_date_str = '2026-09-11'
+    # start_date_str = '2026-09-01'
+    # end_date_str = '2026-09-11'
     
     print(f"📌 Menarik data Ads dengan rentang fixed rolling: {start_date_str} s/d {end_date_str}")
 
