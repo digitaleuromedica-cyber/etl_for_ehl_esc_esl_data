@@ -52,15 +52,15 @@ jobs:
     # 2. LOGIKA KONDISIONAL (Hanya mengeksekusi script yang dipilih user)
     
     - name: Jalankan Boards Tracker
-      if: github.event.inputs.etl_script == 'etl_boards_tracker__ehl_esc_esl.py' || github.event.inputs.etl_script == 'Jalankan Semua Script Cekat AI'
+      if: github.event.inputs.etl_script == 'etl_boards_tracker__ehl_esc_esl.py'
       run: python etl_boards_tracker__ehl_esc_esl.py
 
     - name: Jalankan All Boards Cekat
-      if: github.event.inputs.etl_script == 'etl_all_boards_cekat_ehl_esc_esl.py' || github.event.inputs.etl_script == 'Jalankan Semua Script Cekat AI'
+      if: github.event.inputs.etl_script == 'etl_all_boards_cekat_ehl_esc_esl.py'
       run: python etl_all_boards_cekat_ehl_esc_esl.py
 
     - name: Jalankan Boards Calendar
-      if: github.event.inputs.etl_script == 'etl_boards_calendar_ehl_esc_esl.py' || github.event.inputs.etl_script == 'Jalankan Semua Script Cekat AI'
+      if: github.event.inputs.etl_script == 'etl_boards_calendar_ehl_esc_esl.py'
       run: python etl_boards_calendar_ehl_esc_esl.py
 
     - name: Jalankan Conversation
