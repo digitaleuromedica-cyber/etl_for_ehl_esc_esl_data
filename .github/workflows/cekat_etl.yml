@@ -59,13 +59,13 @@ jobs:
     - name: Run Messages Cekat Script
       run: python etl_messages_cekat_ads__ehl_esc_esl.py
 
-      # 10. Jalankan ETL Usage Report SKIN SLIM
-    - name: Run ERP Usage Script SKIN SLIM
-      run: python etl_usage_report_skin_slim.py
-
-      # 11. Jalankan Goapp Conversation
+      # 10. Jalankan Goapp Conversation
     - name: Run Goapp Conversation Script
       run: python etl_goapp_conversation.py
+
+      # 11. Jalankan ETL Usage Report SKIN SLIM
+    - name: Run ERP Usage Script SKIN SLIM
+      run: python etl_usage_report_skin_slim.py
 
       # 12. Jalankan ETL Usage Report ESC ESL EHL
     - name: Run ERP Usage Script ESC ESL EHL
