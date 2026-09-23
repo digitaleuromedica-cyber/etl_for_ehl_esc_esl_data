@@ -18,6 +18,7 @@ on:
           - 'etl_goapp_conversation.py'
           - 'etl_usage_report_esc_esl_ehl.py'
           - 'full_conversation_esc_esl_ehl.py'
+          - 'etl_messages_cekat_ads__ehl_esc_esl_v2.py'
           - 'Jalankan Semua Script Cekat AI'
 
 # 🌟 TAMBAHKAN BLOK ENV DI SINI JUGA
