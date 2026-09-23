@@ -55,9 +55,9 @@ jobs:
     - name: Run Conversation Cekat Script
       run: python etl_conversation_cekat__ehl_esc_esl.py
 
-      # 9. Jalankan ETL Cekat Kelima: Boards Calendar Cekat
+      # 9. Jalankan ETL Cekat Kelima: Ads Messages
     - name: Run Messages Cekat Script
-      run: python etl_messages_cekat_ads__ehl_esc_esl.py
+      run: python etl_messages_cekat_ads__ehl_esc_esl_v2.py
 
       # 10. Jalankan Goapp Conversation
     - name: Run Goapp Conversation Script
