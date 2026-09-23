@@ -246,11 +246,9 @@ def load_staging_and_upsert(file_path, client):
                 WHERE id IN (SELECT id FROM `{STAGING_TABLE_ID}`);
 
                 INSERT INTO `{MAIN_TABLE_ID}`
-                SELECT * REPLACE (
-                    SAFE_CAST(interactive AS INT64) AS interactive,
-                    CAST(ads_data AS STRING) AS ads_data,
-                    CAST(NULL AS INT64) AS location
-                )
+                SELECT 
+                    id, message, sent_by, sent_by_name, sent_by_type, conversation_id, media_url, media_type, platform_mid, status, business_id, created_at, updated_at, additional_data,
+                    CAST(NULL AS INT64) AS location, SAFE_CAST(interactive AS INT64) AS interactive, action, chat_credits_used, contact, inbox, CAST(ads_data AS STRING) AS ads_data
                 FROM `{STAGING_TABLE_ID}`;
 
                 COMMIT TRANSACTION;
