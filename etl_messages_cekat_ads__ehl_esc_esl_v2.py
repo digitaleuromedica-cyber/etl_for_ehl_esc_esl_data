@@ -14,8 +14,8 @@ from google.cloud.exceptions import NotFound
 # =========================
 API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai/api/messages"
-MAIN_TABLE_ID = "euromedica-495509.raw.ads_cekat"
-STAGING_TABLE_ID = "euromedica-495509.raw.ads_cekat_staging"
+MAIN_TABLE_ID = "euromedica-495509.raw.ads_cekat_ehl_esc_esl"
+STAGING_TABLE_ID = "euromedica-495509.raw.ads_cekat_staging_ehl_esc_esl"
 
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
@@ -95,8 +95,11 @@ def extract_messages_cekat():
     current_page = 1
 
     today_dt = datetime.now(timezone.utc)
-    start_date_str = (today_dt - timedelta(days=2)).strftime('%Y-%m-%d')
-    end_date_str = today_dt.strftime('%Y-%m-%d')
+    # start_date_str = (today_dt - timedelta(days=2)).strftime('%Y-%m-%d')
+    # end_date_str = today_dt.strftime('%Y-%m-%d')
+
+    start_date_str = '2026-09-01'
+    end_date_str = '2026-09-23'
 
     logger.info(f"📌 Menarik data Ads dengan rentang fixed rolling: {start_date_str} s/d {end_date_str}")
 
