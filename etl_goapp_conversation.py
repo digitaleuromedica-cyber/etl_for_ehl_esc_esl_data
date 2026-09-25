@@ -2,7 +2,7 @@ import os
 import time
 import requests
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from google.cloud import bigquery
 
 # =========================
@@ -37,7 +37,7 @@ response = requests.get(
 def extract_and_clean_goapp():
   
     all_records = []
-    execution_date = datetime.utcnow().strftime('%Y%m%d')
+    execution_date = datetime.now(timezone.utc).strftime('%Y%m%d')
     
     while True:
         response = requests.get(
