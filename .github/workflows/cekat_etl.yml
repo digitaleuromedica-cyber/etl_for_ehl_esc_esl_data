@@ -18,13 +18,13 @@ jobs:
     steps:
     # 1. Checkout kode dari repositori
     - name: Checkout Repository Kode
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     # 2. Setup Python environment
     - name: Setup Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.10'
+        python-version: '3.13'
 
     # 3. Install semua dependensi library (DITAMBAHKAN NUMPY)
     - name: Install Dependencies
@@ -35,7 +35,7 @@ jobs:
     # 4. Melakukan autentikasi ke Google Cloud menggunakan Secret
     - name: Authenticate to Google Cloud
       id: auth
-      uses: google-github-actions/auth@v2
+      uses: google-github-actions/auth@v3
       with:
         credentials_json: ${{ secrets.GCP_SA_KEY }}
 
@@ -43,30 +43,30 @@ jobs:
     - name: Run Cekat Boards Tracker Script
       run: python etl_boards_tracker__ehl_esc_esl.py
 
-      # 6. Jalankan ETL Cekat Kedua: All Boards Cekat
+    # 6. Jalankan ETL Cekat Kedua: All Boards Cekat
     - name: Run All Boards Cekat Script
       run: python etl_all_boards_cekat_ehl_esc_esl.py
 
-      # 7. Jalankan ETL Cekat Ketiga: Boards Calendar Cekat
+    # 7. Jalankan ETL Cekat Ketiga: Boards Calendar Cekat
     - name: Run Boards Calendar Cekat Script
       run: python etl_boards_calendar_ehl_esc_esl.py
 
-      # 8. Jalankan ETL Cekat Keempat: Conversation Cekat
+    # 8. Jalankan ETL Cekat Keempat: Conversation Cekat
     - name: Run Conversation Cekat Script
       run: python etl_conversation_cekat__ehl_esc_esl.py
 
-      # 9. Jalankan ETL Cekat Kelima: Ads Messages
+    # 9. Jalankan ETL Cekat Kelima: Ads Messages
     - name: Run Messages Cekat Script
       run: python etl_messages_cekat_ads__ehl_esc_esl_v2.py
 
-      # 10. Jalankan Goapp Conversation
+    # 10. Jalankan Goapp Conversation
     - name: Run Goapp Conversation Script
       run: python etl_goapp_conversation.py
 
-      # 11. Jalankan ETL Usage Report SKIN SLIM
+    # 11. Jalankan ETL Usage Report SKIN SLIM
     - name: Run ERP Usage Script SKIN SLIM
       run: python etl_usage_report_skin_slim.py
 
-      # 12. Jalankan ETL Usage Report ESC ESL EHL
+    # 12. Jalankan ETL Usage Report ESC ESL EHL
     - name: Run ERP Usage Script ESC ESL EHL
       run: python etl_usage_report_esc_esl_ehl.py
