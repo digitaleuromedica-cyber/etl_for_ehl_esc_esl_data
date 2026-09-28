@@ -134,7 +134,7 @@ def extract_and_clean_conversations():
 
     # Convert object columns to string, but SKIP timestamp columns
     exclude_cols = {'created_at', 'resolved_at'}
-    for col in df.select_dtypes(include=['object']).columns:
+    for col in df.select_dtypes(include=['object', 'str'])include=['object']).columns:
         if col not in exclude_cols:
             df[col] = df[col].apply(lambda x: str(x) if isinstance(x, (list, dict)) else x)
             df[col] = df[col].astype(str).replace(["nan", "None", "<NA>"], "")

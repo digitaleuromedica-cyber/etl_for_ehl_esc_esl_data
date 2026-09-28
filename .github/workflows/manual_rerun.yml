@@ -28,7 +28,7 @@ env:
 
 jobs:
   manual-execution:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
     # 1. Setup standar (Hanya jalan sekali di awal)
