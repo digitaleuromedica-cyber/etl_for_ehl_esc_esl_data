@@ -1,0 +1,44 @@
+name: GoApp to BigQuery ETL
+
+on:
+  schedule:
+    # Berjalan setiap hari jam 19:00 UTC (02:00 WIB)
+    - cron: '38 19 * * *'
+
+  # Supaya bisa dijalankan manual dari UI GitHub
+  workflow_dispatch:
+
+jobs:
+  run-goapp-pipeline:
+    runs-on: ubuntu-24.04
+
+    env:
+      GOAPP_API_KEY: ${{ secrets.GOAPP_API_KEY }}
+
+    steps:
+      # 1. Checkout kode dari repositori
+      - name: Checkout Repository Kode
+        uses: actions/checkout@v7
+
+      # 2. Setup Python environment
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      # 3. Install semua dependensi library yang dibutuhkan
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas pyarrow python-dateutil google-cloud-bigquery numpy gspread google-auth gspread-dataframe db-dtypes
+
+      # 4. Melakukan autentikasi ke Google Cloud menggunakan Secret
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      # 5. Jalankan GoApp Conversation
+      - name: Run GoApp Conversation Script
+        run: python etl_goapp_conversation.py

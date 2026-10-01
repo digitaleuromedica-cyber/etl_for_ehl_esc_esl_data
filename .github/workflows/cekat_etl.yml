@@ -14,7 +14,6 @@ jobs:
 
     env:
       CEKAT_API_KEY: ${{ secrets.CEKAT_API_KEY }}
-      GOAPP_API_KEY: ${{ secrets.GOAPP_API_KEY }}
 
     steps:
       # 1. Checkout kode dari repositori
@@ -59,7 +58,3 @@ jobs:
       # 9. Jalankan ETL Cekat Kelima: Ads Messages
       - name: Run Messages Cekat Script
         run: python etl_messages_cekat_ads__ehl_esc_esl_v2.py
-
-      # 10. Jalankan Goapp Conversation
-      - name: Run Goapp Conversation Script
-        run: python etl_goapp_conversation.py
