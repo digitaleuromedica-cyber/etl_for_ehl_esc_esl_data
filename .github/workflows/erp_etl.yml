@@ -1,0 +1,45 @@
+name: ERP Usage to BigQuery ETL
+
+on:
+  schedule:
+    # Berjalan setiap hari jam 19:00 UTC (02:00 WIB)
+    - cron: '37 19 * * *'
+
+  # Supaya bisa dijalankan manual dari UI GitHub
+  workflow_dispatch:
+
+jobs:
+  run-erp-pipeline:
+    runs-on: ubuntu-24.04
+
+    steps:
+      # 1. Checkout kode dari repositori
+      - name: Checkout Repository Kode
+        uses: actions/checkout@v7
+
+      # 2. Setup Python environment
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      # 3. Install semua dependensi library yang dibutuhkan
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas pyarrow python-dateutil google-cloud-bigquery numpy gspread google-auth gspread-dataframe db-dtypes
+
+      # 4. Melakukan autentikasi ke Google Cloud menggunakan Secret
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      # 5. Jalankan ETL Usage Report SKIN SLIM
+      - name: Run ERP Usage Script SKIN SLIM
+        run: python etl_usage_report_skin_slim.py
+
+      # 6. Jalankan ETL Usage Report ESC ESL EHL
+      - name: Run ERP Usage Script ESC ESL EHL
+        run: python etl_usage_report_esc_esl_ehl.py
