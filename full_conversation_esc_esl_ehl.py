@@ -1,125 +1,357 @@
-from datetime import datetime, timedelta, timezone
+
 import json
 import os
+import time
+import uuid
+
 import pandas as pd
 import requests
-import time
 from google.cloud import bigquery
 
-url = "https://api.cekat.ai/api/messages"
+
+# =====================================================
+# 1. KONFIGURASI
+# =====================================================
+
+URL = "https://api.cekat.ai/api/messages"
 
 API_KEY = os.getenv("CEKAT_API_KEY")
 
-headers = {"Authorization": f"Bearer {API_KEY}"}
+if not API_KEY:
+    raise ValueError("Environment variable CEKAT_API_KEY belum tersedia.")
 
-# Atur rentang tanggal sesuai kebutuhan Anda (format: YYYY-MM-DD)
-today_dt = datetime.now(timezone.utc)
-start_date_str = "2026-10-01"
-end_date_str = "2026-10-07"
+HEADERS = {
+    "Authorization": f"Bearer {API_KEY}"
+}
+
+# Rentang tanggal pengambilan data
+START_DATE = "2026-10-01"
+END_DATE = "2026-10-07"
+
+LIMIT_PER_PAGE = 300
+
+PROD_TABLE_ID = (
+    "euromedica-495509.database.full_conversation_esc_esl_ehl"
+)
+
+# Staging table unik untuk setiap eksekusi
+STAGING_TABLE_ID = (
+    "euromedica-495509.database."
+    f"_stg_full_conversation_esc_esl_ehl_{uuid.uuid4().hex[:12]}"
+)
+
+COLUMNS = [
+    "id",
+    "conversation_id",
+    "created_at",
+    "updated_at",
+    "phone_number",
+    "chat_credits_used",
+    "sent_by_name",
+    "sent_by_type",
+    "message",
+    "status",
+    "inbox",
+    "ads_data"
+]
+
+
+# =====================================================
+# 2. FETCH DATA CEKAT API
+# =====================================================
 
 all_messages = []
 current_page = 1
-limit_per_page = 300
-
-PROD_TABLE_ID = "euromedica-495509.database.full_conversation_esc_esl_ehl"
 
 print(
-    f"📌 Menarik data pesan dari tanggal {start_date_str} s/d"
-    f" {end_date_str}..."
+    f"📌 Menarik data pesan dari tanggal "
+    f"{START_DATE} s/d {END_DATE}..."
 )
 
 while True:
-  params = {
-      "start_date": start_date_str,
-      "end_date": end_date_str,
-      "page": current_page,
-      "limit": limit_per_page,
-  }
 
-  try:
-    response = requests.get(url, headers=headers, params=params, timeout=30)
+    params = {
+        "start_date": START_DATE,
+        "end_date": END_DATE,
+        "page": current_page,
+        "limit": LIMIT_PER_PAGE
+    }
 
-    if response.status_code == 200:
-      res_json = response.json()
-      items = res_json.get("data", [])
+    try:
+        response = requests.get(
+            URL,
+            headers=HEADERS,
+            params=params,
+            timeout=30
+        )
 
-      if not items:
-        print("✅ Semua halaman data berhasil ditarik.")
-        break
+        response.raise_for_status()
 
-      for item in items:
-        # Ambil phone_number dari nested contact jika ada
-        contact_info = item.get("contact")
-        if isinstance(contact_info, dict):
-          item["phone_number"] = contact_info.get("phone_number")
-        else:
-          item["phone_number"] = None
+        res_json = response.json()
+        items = res_json.get("data", [])
 
-      all_messages.extend(items)
-      print(f"📄 Page {current_page}: Berhasil menarik {len(items)} baris data.")
+        if not isinstance(items, list):
+            raise ValueError(
+                "Format response API tidak sesuai: data bukan list."
+            )
 
-      # Jika jumlah item kurang dari limit, berarti ini halaman terakhir
-      if len(items) < limit_per_page:
-        print("✅ Halaman terakhir tercapai.")
-        break
+        if not items:
+            print("✅ Semua halaman data berhasil ditarik.")
+            break
 
-      current_page += 1
-      time.sleep(1.5)  # Jeda sejenak agar tidak terkena rate limit
+        for item in items:
 
-    else:
-      print(
-          f"❌ Error {response.status_code} pada page {current_page} -"
-          f" {response.text}"
-      )
-      break
+            contact_info = item.get("contact")
 
-  except Exception as e:
-    print(f"❌ Exception pada page {current_page}: {e}")
-    break
+            if isinstance(contact_info, dict):
+                item["phone_number"] = (
+                    contact_info.get("phone_number")
+                )
+            else:
+                item["phone_number"] = None
+
+        all_messages.extend(items)
+
+        print(
+            f"📄 Page {current_page}: "
+            f"Berhasil menarik {len(items)} baris data."
+        )
+
+        if len(items) < LIMIT_PER_PAGE:
+            print("✅ Halaman terakhir tercapai.")
+            break
+
+        current_page += 1
+
+        time.sleep(1.5)
+
+    except Exception as e:
+        raise RuntimeError(
+            f"Gagal mengambil data pada page {current_page}: {e}. "
+            "Proses dihentikan agar data produksi tidak berubah."
+        ) from e
 
 
-# Gabungkan semua hasil ke dalam DataFrame akhir
+# =====================================================
+# 3. MEMBUAT DATAFRAME
+# =====================================================
+
+if not all_messages:
+    print("⚠️ Tidak ada data yang ditemukan. Proses dihentikan.")
+    raise SystemExit(0)
+
 df_messages = pd.DataFrame(all_messages)
 
-# Convert all DataFrame columns to STRING
+df_upload = df_messages.reindex(
+    columns=COLUMNS
+).copy()
+
+
+# =====================================================
+# 4. CONVERT SEMUA KOLOM KE STRING
+# =====================================================
 
 def convert_to_string(x):
+
     if x is None:
         return None
 
-    # Convert lists/dictionaries to JSON string
     if isinstance(x, (list, dict)):
-        return json.dumps(x, ensure_ascii=False)
+        return json.dumps(
+            x,
+            ensure_ascii=False
+        )
 
-    # Convert NaN / NaT to None
     if pd.isna(x):
         return None
 
     return str(x)
 
 
-df_upload = df_messages[["id","conversation_id","created_at","updated_at","phone_number","chat_credits_used","sent_by_name","sent_by_type","message","status","inbox","ads_data"]]
+for col in COLUMNS:
+    df_upload[col] = df_upload[col].apply(
+        convert_to_string
+    )
 
-for col in df_upload.columns:
-    df_upload[col] = df_upload[col].apply(convert_to_string)
 
-# Upload to BigQuery
+# =====================================================
+# 5. VALIDASI DAN DEDUPLIKASI ID
+# =====================================================
+
+# Pastikan ID pesan tersedia
+if (
+    df_upload["id"].isna().any()
+    or df_upload["id"].str.strip().eq("").any()
+):
+    raise ValueError(
+        "Terdapat pesan tanpa ID. "
+        "Proses dihentikan untuk mencegah duplikasi."
+    )
+
+total_before = len(df_upload)
+
+# Gunakan updated_at terbaru jika ID muncul beberapa kali
+df_upload["_updated_sort"] = pd.to_datetime(
+    df_upload["updated_at"],
+    errors="coerce",
+    utc=True
+)
+
+df_upload = (
+    df_upload
+    .sort_values(
+        "_updated_sort",
+        kind="stable",
+        na_position="first"
+    )
+    .drop_duplicates(
+        subset=["id"],
+        keep="last"
+    )
+    .drop(columns=["_updated_sort"])
+    .reset_index(drop=True)
+)
+
+total_after = len(df_upload)
+
+print(f"📊 Total data dari API: {total_before}")
+print(f"📊 Total ID unik: {total_after}")
+print(f"📊 Duplikat dalam response: {total_before - total_after}")
+
+
+# =====================================================
+# 6. BIGQUERY CLIENT
+# =====================================================
 
 client = bigquery.Client()
 
-job_config = bigquery.LoadJobConfig(
-    write_disposition=bigquery.WriteDisposition.WRITE_APPEND
+dataset = client.get_dataset(
+    "euromedica-495509.database"
 )
 
-job = client.load_table_from_dataframe(
-    df_upload,
-    PROD_TABLE_ID,
-    job_config=job_config
-)
+location = dataset.location
 
-job.result()
+
+# =====================================================
+# 7. UPLOAD DATA KE STAGING TABLE
+# =====================================================
+
+try:
+
+    job_config = bigquery.LoadJobConfig(
+        schema=[
+            bigquery.SchemaField(col, "STRING")
+            for col in COLUMNS
+        ],
+        write_disposition=(
+            bigquery.WriteDisposition.WRITE_TRUNCATE
+        )
+    )
+
+    print("📤 Upload data ke staging table...")
+
+    load_job = client.load_table_from_dataframe(
+        df_upload,
+        STAGING_TABLE_ID,
+        job_config=job_config,
+        location=location
+    )
+
+    load_job.result()
+
+    print(
+        f"✅ Berhasil upload {load_job.output_rows} "
+        "baris ke staging table."
+    )
+
+
+    # =================================================
+    # 8. MERGE STAGING KE PRODUCTION
+    # =================================================
+
+    update_columns = [
+        col for col in COLUMNS
+        if col != "id"
+    ]
+
+    update_set = ",\n        ".join(
+        f"T.`{col}` = S.`{col}`"
+        for col in update_columns
+    )
+
+    insert_columns = ", ".join(
+        f"`{col}`"
+        for col in COLUMNS
+    )
+
+    insert_values = ", ".join(
+        f"S.`{col}`"
+        for col in COLUMNS
+    )
+
+    merge_query = f"""
+    MERGE `{PROD_TABLE_ID}` AS T
+
+    USING `{STAGING_TABLE_ID}` AS S
+
+    ON T.id = S.id
+
+    WHEN MATCHED AND (
+        SAFE_CAST(S.updated_at AS TIMESTAMP)
+            >= SAFE_CAST(T.updated_at AS TIMESTAMP)
+
+        OR SAFE_CAST(T.updated_at AS TIMESTAMP) IS NULL
+    )
+    THEN UPDATE SET
+        {update_set}
+
+    WHEN NOT MATCHED THEN
+        INSERT ({insert_columns})
+        VALUES ({insert_values})
+    """
+
+    print("🔄 Menjalankan MERGE ke tabel produksi...")
+
+    merge_job = client.query(
+        merge_query,
+        location=location
+    )
+
+    merge_job.result()
+
+    print("✅ MERGE berhasil!")
+
+    print(
+        f"📊 Total rows affected: "
+        f"{merge_job.num_dml_affected_rows}"
+    )
+
+
+# =====================================================
+# 9. ERROR HANDLING
+# =====================================================
+
+except Exception as e:
+
+    print(f"❌ Proses BigQuery gagal: {e}")
+
+    raise
+
+
+# =====================================================
+# 10. HAPUS STAGING TABLE
+# =====================================================
+
+finally:
+
+    client.delete_table(
+        STAGING_TABLE_ID,
+        not_found_ok=True
+    )
+
+    print("🧹 Staging table berhasil dibersihkan.")
+
 
 print(
-    f"✅ Successfully inserted {job.output_rows} rows "
-    f"into {PROD_TABLE_ID}"
+    f"🎉 Sinkronisasi selesai ke tabel {PROD_TABLE_ID}"
 )
