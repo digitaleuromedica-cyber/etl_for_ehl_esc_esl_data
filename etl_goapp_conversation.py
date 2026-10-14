@@ -11,6 +11,7 @@ from google.cloud import bigquery
 
 API_KEY = os.getenv("GOAPP_API_KEY")
 BASE_URL = "https://api.goapp.co.id"
+STAGING_TABLE_ID = "euromedica-495509.raw.staging_goapp_conversation"
 TABLE_ID = "euromedica-495509.raw.goapp_conversation"
 
 HEADERS = {
@@ -18,26 +19,22 @@ HEADERS = {
     "Authorization": f"Bearer {API_KEY}"
 }
 
-url = f"{BASE_URL}/v2/server/conversation/conversation/updates"
-
-params = {
-    "created_at": "2026-06-01"
-}
-
-response = requests.get(
-    url,
-    headers=HEADERS,
-    params=params
-)
-
 # =========================
 # 2. FUNCTIONS
 # =========================
 
-def extract_and_clean_goapp():
-  
+def extract_and_clean_goapp(start_date, end_date):
     all_records = []
     execution_date = datetime.now(timezone.utc).strftime('%Y%m%d')
+    
+    url = f"{BASE_URL}/v2/server/conversation/conversation/updates"
+    params = {
+        "created_at": start_date
+    }
+    
+    print("==================================================")
+    print(f"🔄 Memulai penarikan data dari {start_date} s.d {end_date}")
+    print("==================================================")
     
     while True:
         response = requests.get(
@@ -45,30 +42,49 @@ def extract_and_clean_goapp():
             headers=HEADERS,
             params=params
         )
-        # response.raise_for_status()
     
         result = response.json()
     
-        # Add records from this page
         records = result.get("data", response.json()).get("records")
         all_records.extend(records)
     
         print(f"Retrieved {len(records)} records")
     
-        # Get next cursor
         cursor = result.get("data", response.json()).get("next_cursor")
     
-        # Stop if there are no more pages
         if not cursor:
             break
     
-        # Use the cursor for the next request
         params["cursor"] = cursor
     
-    # Convert all records to a DataFrame
     df = pd.DataFrame(all_records)
     
-    print(f"Total records: {len(df)}")
+    print(f"Total records sebelum filter: {len(df)}")
+    
+    if 'created_at' in df.columns:
+        df['created_at_temp'] = pd.to_datetime(df['created_at'], utc=True)
+        df['created_at_date'] = df['created_at_temp'].dt.strftime('%Y-%m-%d')
+        
+        df = df[(df['created_at_date'] >= start_date) & (df['created_at_date'] <= end_date)]
+        
+        df = df.drop(columns=['created_at_temp', 'created_at_date'])
+        
+        print(f"Total records dalam rentang {start_date} - {end_date}: {len(df)}")
+    
+    if df.empty:
+        print(f"❌ Tidak ada data dalam rentang {start_date} s.d {end_date}")
+        return None
+    
+    if "id" in df.columns:
+        before_dedup = len(df)
+        df = df.drop_duplicates(subset=["id"])
+        print(f"Deduplikasi: {before_dedup} → {len(df)} rows (removed {before_dedup - len(df)} duplicates)")
+    else:
+        print("⚠️ Warning: Kolom 'id' tidak ditemukan, skip deduplikasi")
+    
+    print("\n==================================================")
+    print("📊 PROSES TRANSFORMASI DATA")
+    print("==================================================")
     
     # function to extract contact info
     def extract_contact(parties):
@@ -105,10 +121,10 @@ def extract_and_clean_goapp():
     print(f"✅ Cleaned data saved: {len(df)} rows")
     return file_path
 
-def load_to_bq(file_path, client):
+def load_to_staging(file_path, client):
     if not file_path or not os.path.exists(file_path):
         print("❌ File parquet tidak ditemukan.")
-        return
+        return False
 
     job_config = bigquery.LoadJobConfig(
         source_format=bigquery.SourceFormat.PARQUET,
@@ -116,10 +132,33 @@ def load_to_bq(file_path, client):
     )
 
     with open(file_path, "rb") as source_file:
-        job = client.load_table_from_file(source_file, TABLE_ID, job_config=job_config)
+        job = client.load_table_from_file(source_file, STAGING_TABLE_ID, job_config=job_config)
     
     job.result()
-    print(f"🚀 Data Goapp Loaded to BQ: {job.output_rows} rows")
+    print(f"🚀 Data loaded to Staging ({STAGING_TABLE_ID}): {job.output_rows} rows")
+    return True
+
+def upsert_to_production(client):
+    query = f"""
+        DELETE FROM `{TABLE_ID}`
+        WHERE id IN (SELECT id FROM `{STAGING_TABLE_ID}`);
+
+        INSERT INTO `{TABLE_ID}`
+        SELECT * FROM `{STAGING_TABLE_ID}`;
+    """
+    
+    print(f"⏳ Menjalankan SQL UPSERT ke production table {TABLE_ID}...")
+    query_job = client.query(query)
+    query_job.result()
+    print("🎉 Data berhasil di-UPSERT ke production table!")
+
+def cleanup_staging(client):
+    try:
+        query = f"TRUNCATE TABLE `{STAGING_TABLE_ID}`"
+        client.query(query).result()
+        print(f"🗑️ Staging table {STAGING_TABLE_ID} berhasil dikosongkan")
+    except Exception as e:
+        print(f"⚠️ Warning: Gagal cleanup staging: {e}")
 
 # =========================
 # 3. MAIN EXECUTION
@@ -127,6 +166,15 @@ def load_to_bq(file_path, client):
 if __name__ == "__main__":
     client = bigquery.Client()
     
-    saved_file = extract_and_clean_goapp()
+    today_dt = datetime.now(timezone.utc)
+    end_date = today_dt.strftime('%Y-%m-%d')
+    start_date = (today_dt - timedelta(days=7)).strftime('%Y-%m-%d')
+    
+    saved_file = extract_and_clean_goapp(start_date, end_date)
+    
     if saved_file:
-        load_to_bq(saved_file, client)
+        if load_to_staging(saved_file, client):
+            time.sleep(1)
+            upsert_to_production(client)
+            
+            cleanup_staging(client)
