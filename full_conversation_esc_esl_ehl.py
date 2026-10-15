@@ -25,9 +25,28 @@ HEADERS = {
     "Authorization": f"Bearer {API_KEY}"
 }
 
-# Rentang tanggal pengambilan data
-START_DATE = "2026-10-01"
-END_DATE = "2026-10-07"
+# Rentang tanggal pengambilan data.
+# Default: menarik data HARI KEMARIN (zona WIB) setiap kali dijalankan,
+# sehingga cocok untuk dijalankan harian secara otomatis.
+# Dapat dioverride manual lewat environment variable untuk rerun historis,
+# contoh: CEKAT_START_DATE=2026-10-01 CEKAT_END_DATE=2026-10-07
+WIB = timezone(timedelta(hours=7))
+
+LOOKBACK_DAYS = int(os.getenv("CEKAT_LOOKBACK_DAYS", "1"))
+
+END_DATE = os.getenv("CEKAT_END_DATE")
+START_DATE = os.getenv("CEKAT_START_DATE")
+
+if not END_DATE:
+    END_DATE = (
+        datetime.now(WIB).date() - timedelta(days=1)
+    ).isoformat()
+
+if not START_DATE:
+    START_DATE = (
+        datetime.fromisoformat(END_DATE).date()
+        - timedelta(days=LOOKBACK_DAYS - 1)
+    ).isoformat()
 
 LIMIT_PER_PAGE = 300
 
