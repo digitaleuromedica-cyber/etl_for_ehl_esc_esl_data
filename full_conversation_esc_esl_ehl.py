@@ -26,7 +26,7 @@ HEADERS = {
 
 # Rentang tanggal pengambilan data
 START_DATE = "2026-10-08"
-END_DATE = "2026-10-15"
+END_DATE = "2026-10-11"
 
 LIMIT_PER_PAGE = 300
 
