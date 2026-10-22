@@ -20,7 +20,7 @@ TABLE_ID = "euromedica-495509.database.customer_history_category"
 SOURCE_TIMEZONE = "Asia/Jakarta"
 BATCH_SIZE = int(os.getenv("EXTRACT_BATCH_SIZE", "5000"))
 
-COLUMNS = [
+SOURCE_COLUMNS = [
     "name",
     "creation",
     "modified",
@@ -54,6 +54,9 @@ ARROW_SCHEMA = pa.schema([
     pa.field("status_date", pa.date32()),
     pa.field("status_territory", pa.string()),
     pa.field("status_more_info", pa.string()),
+    pa.field("brand", pa.string()),
+    pa.field("customer_name", pa.string()),
+    pa.field("contact_no", pa.string()),
 ])
 
 BQ_SCHEMA = [
@@ -71,13 +74,28 @@ BQ_SCHEMA = [
     bigquery.SchemaField("status_date", "DATE"),
     bigquery.SchemaField("status_territory", "STRING"),
     bigquery.SchemaField("status_more_info", "STRING"),
+    bigquery.SchemaField("brand", "STRING"),
+    bigquery.SchemaField("customer_name", "STRING"),
+    bigquery.SchemaField("contact_no", "STRING"),
 ]
 
 
 def extract_latest_per_parent():
-    select_columns = ", ".join(f"h.`{column}`" for column in COLUMNS)
+    select_columns = ", ".join(f"h.`{column}`" for column in SOURCE_COLUMNS)
     query = f"""
-        SELECT {select_columns}
+        SELECT
+            {select_columns},
+            CASE
+                WHEN LOWER(h.status_territory) LIKE '%sempvrna%' THEN 'Sempvrna'
+                WHEN LOWER(h.status_territory) LIKE '%skin+%' THEN 'SKIN+'
+                WHEN LOWER(h.status_territory) LIKE '%slim+%' THEN 'SLIM+'
+                WHEN LOWER(h.status_territory) LIKE '%esc%' THEN 'ESC+'
+                WHEN LOWER(h.status_territory) LIKE '%esl%' THEN 'ESL'
+                WHEN LOWER(h.status_territory) LIKE '%ehl%' THEN 'EHL'
+                ELSE NULL
+            END AS brand,
+            c.customer_name,
+            c.contact_no
         FROM `{SOURCE_TABLE}` h
         JOIN (
             SELECT parent, MAX(idx) AS max_idx
