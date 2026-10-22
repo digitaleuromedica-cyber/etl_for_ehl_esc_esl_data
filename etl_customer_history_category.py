@@ -86,6 +86,11 @@ def extract_latest_per_parent():
         ) m
             ON h.parent = m.parent
            AND h.idx = m.max_idx
+        JOIN `tabClient Category Data` ccd
+            ON ccd.name = h.parent
+        JOIN `tabCustomer` c
+            ON c.name = ccd.customer
+        WHERE c.disabled = 0
         ORDER BY h.status_date ASC, h.idx ASC
     """
 
