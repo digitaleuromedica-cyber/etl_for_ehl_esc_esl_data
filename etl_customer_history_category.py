@@ -160,19 +160,15 @@ def load_to_staging(file_path, client):
     return True
 
 
-def upsert_to_production(client):
-    columns = ", ".join(f"`{column}`" for column in COLUMNS)
+def replace_production(client):
     query = f"""
-        DELETE FROM `{TABLE_ID}`
-        WHERE parent IN (SELECT parent FROM `{STAGING_TABLE_ID}`);
-
-        INSERT INTO `{TABLE_ID}` ({columns})
-        SELECT {columns} FROM `{STAGING_TABLE_ID}`;
+        CREATE OR REPLACE TABLE `{TABLE_ID}`
+        AS SELECT * FROM `{STAGING_TABLE_ID}`
     """
 
-    print(f"Menjalankan UPSERT ke {TABLE_ID}")
+    print(f"Mengganti seluruh data di {TABLE_ID}")
     client.query(query).result()
-    print("Data berhasil di-UPSERT ke production table")
+    print("Production table berhasil diganti dengan data terbaru")
 
 
 def cleanup_staging(client):
@@ -189,7 +185,7 @@ def main():
 
     if load_to_staging(saved_file, client):
         time.sleep(1)
-        upsert_to_production(client)
+        replace_production(client)
         cleanup_staging(client)
 
 
