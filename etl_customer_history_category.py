@@ -80,11 +80,9 @@ BQ_SCHEMA = [
 ]
 
 
-def extract_latest_per_parent():
+def extract_latest_per_parent_brand():
     select_columns = ", ".join(f"h.`{column}`" for column in SOURCE_COLUMNS)
-    query = f"""
-        SELECT
-            {select_columns},
+    brand_expression = """
             CASE
                 WHEN LOWER(h.status_territory) LIKE '%sempvrna%' THEN 'Sempvrna'
                 WHEN LOWER(h.status_territory) LIKE '%skin+%' THEN 'SKIN+'
@@ -93,17 +91,25 @@ def extract_latest_per_parent():
                 WHEN LOWER(h.status_territory) LIKE '%esl%' THEN 'ESL'
                 WHEN LOWER(h.status_territory) LIKE '%ehl%' THEN 'EHL'
                 ELSE NULL
-            END AS brand,
+            END
+    """
+    query = f"""
+        SELECT
+            {select_columns},
+            {brand_expression} AS brand,
             c.customer_name,
             c.contact_no
         FROM `{SOURCE_TABLE}` h
         JOIN (
-            SELECT parent, MAX(idx) AS max_idx
-            FROM `{SOURCE_TABLE}`
-            GROUP BY parent
+            SELECT parent,
+                   {brand_expression} AS brand,
+                   MAX(idx) AS max_idx
+            FROM `{SOURCE_TABLE}` h
+            GROUP BY parent, brand
         ) m
             ON h.parent = m.parent
            AND h.idx = m.max_idx
+           AND ({brand_expression}) <=> m.brand
         JOIN `tabClient Category Data` ccd
             ON ccd.name = h.parent
         JOIN `tabCustomer` c
@@ -130,7 +136,7 @@ def extract_latest_per_parent():
     total_rows = 0
 
     try:
-        print(f"Menarik latest status per parent dari {MYSQL_DATABASE}.{SOURCE_TABLE}")
+        print(f"Menarik latest status per parent + brand dari {MYSQL_DATABASE}.{SOURCE_TABLE}")
         with connection.cursor() as cursor:
             cursor.execute(query)
             column_names = [description[0] for description in cursor.description]
@@ -204,7 +210,7 @@ def cleanup_staging(client):
 
 def main():
     client = bigquery.Client()
-    saved_file = extract_latest_per_parent()
+    saved_file = extract_latest_per_parent_brand()
 
     if load_to_staging(saved_file, client):
         time.sleep(1)
