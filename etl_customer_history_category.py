@@ -87,7 +87,7 @@ def extract_latest_per_parent_brand():
                 WHEN LOWER(h.status_territory) LIKE '%sempvrna%' THEN 'Sempvrna'
                 WHEN LOWER(h.status_territory) LIKE '%skin+%' THEN 'SKIN+'
                 WHEN LOWER(h.status_territory) LIKE '%slim+%' THEN 'SLIM+'
-                WHEN LOWER(h.status_territory) LIKE '%esc%' THEN 'ESC+'
+                WHEN LOWER(h.status_territory) LIKE '%esc%' THEN 'ESC'
                 WHEN LOWER(h.status_territory) LIKE '%esl%' THEN 'ESL'
                 WHEN LOWER(h.status_territory) LIKE '%ehl%' THEN 'EHL'
                 ELSE NULL
