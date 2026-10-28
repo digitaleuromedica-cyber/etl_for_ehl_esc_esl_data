@@ -1,4 +1,4 @@
-name: Usage Report Testing ETL
+name: Usage Report ETL
 
 on:
   schedule:
@@ -17,7 +17,7 @@ on:
         default: ''
 
 concurrency:
-  group: usage-report-testing-etl
+  group: usage-report-etl
   cancel-in-progress: false
 
 env:
@@ -82,4 +82,4 @@ jobs:
       - name: Run Usage Report Testing ETL
         run: |
           echo "Window: ${START_DATE:-90 hari lalu} s/d ${END_DATE:-today WIB}"
-          python etl_usage_report_testing.py --start "${START_DATE}" --end "${END_DATE}"
+          python etl_usage_report.py --start "${START_DATE}" --end "${END_DATE}"
