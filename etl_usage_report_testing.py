@@ -18,8 +18,8 @@ DB_NAME = os.getenv("MYSQL_DATABASE", "")
 
 PROJECT = "euromedica-495509"
 DATASET = "database"
-TABLE_ID = f"{PROJECT}.{DATASET}.usage_report_testing"
-STAGING_TABLE_ID = f"{PROJECT}.{DATASET}.usage_report_testing_staging"
+TABLE_ID = f"{PROJECT}.{DATASET}.usage_report"
+STAGING_TABLE_ID = f"{PROJECT}.{DATASET}.usage_report_staging"
 TABLE_EXPIRATION = "2099-01-01 00:00:00+00"
 
 COMPANIES = [
@@ -544,7 +544,7 @@ def load_to_bigquery(df, start_date, end_date):
 
     df_out = df_out.replace({np.nan: None, pd.NaT: None})
 
-    temp_parquet = f"usage_report_testing_{datetime.now().strftime('%Y%m%d_%H%M%S')}.parquet"
+    temp_parquet = f"usage_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.parquet"
 
     try:
         df_out.to_parquet(temp_parquet, index=False)
