@@ -190,13 +190,34 @@ def load_staging_and_upsert(file_path, client):
         return
 
     try:
-        # 1. Load data snapshot ke Staging Table (WRITE_TRUNCATE), dengan retry
+        # Check apakah tabel utama sudah ada (sekaligus ambil schema-nya)
+        def _check_table():
+            try:
+                return client.get_table(MAIN_TABLE_ID)
+            except NotFound:
+                return None
+
+        main_table = retry_with_backoff(
+            _check_table,
+            retriable_exceptions=(Exception,),
+            description=f"Cek keberadaan tabel {MAIN_TABLE_ID}"
+        )
+
+        # 1. Load data snapshot ke Staging Table (WRITE_TRUNCATE), dengan retry.
+        #    Kalau tabel utama sudah ada, pakai schema-nya supaya tipe kolom staging
+        #    identik dengan tabel utama. Ini mencegah autodetect salah menebak tipe
+        #    (mis. media_url berisi NULL/numerik terdeteksi INT64 padahal di tabel
+        #    utama bertipe STRING), yang bikin INSERT gagal.
         def _load_staging():
-            job_config = bigquery.LoadJobConfig(
-                source_format=bigquery.SourceFormat.PARQUET,
-                write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
-                autodetect=True
-            )
+            job_config_kwargs = {
+                "source_format": bigquery.SourceFormat.PARQUET,
+                "write_disposition": bigquery.WriteDisposition.WRITE_TRUNCATE,
+            }
+            if main_table is not None:
+                job_config_kwargs["schema"] = main_table.schema
+            else:
+                job_config_kwargs["autodetect"] = True
+            job_config = bigquery.LoadJobConfig(**job_config_kwargs)
             with open(file_path, "rb") as f:
                 load_job = client.load_table_from_file(f, STAGING_TABLE_ID, job_config=job_config)
             load_job.result()
@@ -208,21 +229,7 @@ def load_staging_and_upsert(file_path, client):
         )
         logger.info(f"📥 Berhasil menulis data baru ke staging: {STAGING_TABLE_ID}")
 
-        # Check apakah tabel utama sudah ada
-        def _check_table():
-            try:
-                client.get_table(MAIN_TABLE_ID)
-                return True
-            except NotFound:
-                return False
-
-        table_exists = retry_with_backoff(
-            _check_table,
-            retriable_exceptions=(Exception,),
-            description=f"Cek keberadaan tabel {MAIN_TABLE_ID}"
-        )
-
-        if not table_exists:
+        if main_table is None:
             logger.info(f"🗂️ Tabel utama `{MAIN_TABLE_ID}` belum ada. Membuat tabel baru dari staging...")
             create_query = f"CREATE TABLE `{MAIN_TABLE_ID}` AS SELECT * FROM `{STAGING_TABLE_ID}`"
 
@@ -247,7 +254,7 @@ def load_staging_and_upsert(file_path, client):
 
                 INSERT INTO `{MAIN_TABLE_ID}`
                 SELECT 
-                    id, message, sent_by, sent_by_name, sent_by_type, conversation_id, media_url, media_type, platform_mid, status, business_id, created_at, updated_at, additional_data,
+                    id, message, sent_by, sent_by_name, sent_by_type, conversation_id, CAST(media_url AS STRING) AS media_url, media_type, platform_mid, status, business_id, created_at, updated_at, additional_data,
                     CAST(NULL AS INT64) AS location, SAFE_CAST(interactive AS INT64) AS interactive, action, chat_credits_used, contact, inbox, CAST(ads_data AS STRING) AS ads_data
                 FROM `{STAGING_TABLE_ID}`;
 
