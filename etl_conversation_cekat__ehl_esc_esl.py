@@ -20,7 +20,7 @@ HEADERS = {
     "Content-Type": "application/json"
 }
 
-LIMIT = 20
+LIMIT = 100
 
 if not API_KEY:
     raise ValueError("❌ Eror: Variabel lingkungan CEKAT_API_KEY tidak ditemukan atau kosong!")
