@@ -19,6 +19,7 @@ STAGING_TABLE_ID = "euromedica-495509.database.staging_customer_history_category
 TABLE_ID = "euromedica-495509.database.customer_history_category"
 SOURCE_TIMEZONE = "Asia/Jakarta"
 BATCH_SIZE = int(os.getenv("EXTRACT_BATCH_SIZE", "5000"))
+TABLE_EXPIRATION = "2099-01-01 00:00:00+00"
 
 SOURCE_COLUMNS = [
     "name",
