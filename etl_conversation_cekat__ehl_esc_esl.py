@@ -38,7 +38,7 @@ def extract_and_clean_conversations():
     #start_date = (today_dt - timedelta(days=240)).strftime('%Y-%m-%d')  
 
     #end_date = (today_dt - timedelta(days=20)).strftime('%Y-%m-%d')  
-    start_date = (today_dt - timedelta(days=7)).strftime('%Y-%m-%d')  
+    start_date = (today_dt - timedelta(days=180)).strftime('%Y-%m-%d')  
     
     params = {
         "limit": LIMIT,
