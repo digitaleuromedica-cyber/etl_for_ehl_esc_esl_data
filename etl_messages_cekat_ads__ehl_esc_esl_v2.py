@@ -255,7 +255,7 @@ def load_staging_and_upsert(file_path, client):
                 INSERT INTO `{MAIN_TABLE_ID}`
                 SELECT 
                     id, message, sent_by, sent_by_name, sent_by_type, conversation_id, CAST(media_url AS STRING) AS media_url, media_type, platform_mid, status, business_id, created_at, updated_at, additional_data,
-                    CAST(NULL AS INT64) AS location, SAFE_CAST(interactive AS INT64) AS interactive, action, chat_credits_used, contact, inbox, CAST(ads_data AS STRING) AS ads_data
+                    CAST(NULL AS INT64) AS location, NULL AS interactive, action, chat_credits_used, contact, inbox, CAST(ads_data AS STRING) AS ads_data
                 FROM `{STAGING_TABLE_ID}`;
 
                 COMMIT TRANSACTION;
