@@ -19,6 +19,7 @@ on:
           - 'etl_usage_report_esc_esl_ehl.py'
           - 'full_conversation_esc_esl_ehl.py'
           - 'etl_messages_cekat_ads__ehl_esc_esl_v2.py'
+          - 'cekat_campaigns_ehl_esc_esl.py'
           - 'Jalankan Semua Script Cekat AI'
 
 # 🌟 TAMBAHKAN BLOK ENV DI SINI JUGA
@@ -91,3 +92,7 @@ jobs:
     - name: Jalankan Messages v2
       if: github.event.inputs.etl_script == 'etl_messages_cekat_ads__ehl_esc_esl_v2.py'
       run: python etl_messages_cekat_ads__ehl_esc_esl_v2.py
+
+    - name: Jalankan Cekat Campaigns
+      if: github.event.inputs.etl_script == 'cekat_campaigns_ehl_esc_esl.py'
+      run: python cekat_campaigns_ehl_esc_esl.py
