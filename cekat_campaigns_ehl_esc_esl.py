@@ -282,7 +282,7 @@ def main():
 
     # --- PERIOD (WIB). end_date is inclusive. ---
     today_dt = datetime.now(timezone(timedelta(hours=7)))
-    start_date = (today_dt - timedelta(days=99)).strftime('%Y-%m-%d')
+    start_date = (today_dt - timedelta(days=360)).strftime('%Y-%m-%d')
     #end_date = (today_dt - timedelta(days=100)).strftime('%Y-%m-%d')
     end_date = today_dt.strftime('%Y-%m-%d')
 
