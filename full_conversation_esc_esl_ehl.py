@@ -34,8 +34,11 @@ WIB = timezone(timedelta(hours=7))
 
 LOOKBACK_DAYS = int(os.getenv("CEKAT_LOOKBACK_DAYS", "1"))
 
-END_DATE = os.getenv("CEKAT_END_DATE")
-START_DATE = os.getenv("CEKAT_START_DATE")
+# END_DATE = os.getenv("CEKAT_END_DATE")
+# START_DATE = os.getenv("CEKAT_START_DATE")
+
+END_DATE = os.getenv("CEKAT_END_DATE", "2026-05-03")
+START_DATE = os.getenv("CEKAT_START_DATE", "2026-05-01")
 
 if not END_DATE:
     END_DATE = (
