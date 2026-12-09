@@ -12,7 +12,7 @@ from google.cloud import bigquery
 API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai"
 TABLE_ID = "euromedica-495509.raw.all_boards_cekat_ehl_esc_esl"
-PAGE_LIMIT = 1000
+PAGE_LIMIT = 200  # Batas maksimum limit per request yang diizinkan API Cekat
 
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
