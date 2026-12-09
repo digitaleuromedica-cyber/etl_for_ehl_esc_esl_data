@@ -13,6 +13,7 @@ from google.cloud import bigquery
 API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai"
 TABLE_ID = "euromedica-495509.raw.boards_calendar_ehl_esc_esl"
+PAGE_LIMIT = 200  # Batas maksimum limit per request yang diizinkan API Cekat
 
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
@@ -50,7 +51,7 @@ def extract_and_clean_cekat():
 
         page = 1
         while True:
-            url = f"{BASE_URL}/api/crm/boards/{board_id}/items?limit=1000&page={page}"
+            url = f"{BASE_URL}/api/crm/boards/{board_id}/items?limit={PAGE_LIMIT}&page={page}"
             response = requests.get(url, headers=HEADERS)
             if response.status_code != 200: break
             
