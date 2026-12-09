@@ -12,6 +12,9 @@ API_KEY = os.getenv("CEKAT_API_KEY")
 BASE_URL = "https://api.cekat.ai"
 TABLE_ID = "euromedica-495509.raw.boards_tracker_ehl_esc_esl"
 
+# maximum limit per request permitted from API cekat is 200 
+PAGE_LIMIT = 200
+
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
     "Content-Type": "application/json"
@@ -54,7 +57,7 @@ def extract_cekat_raw():
         page = 1
         
         while True:
-            url = f"{BASE_URL}/api/crm/boards/{board_id}/items?limit=1000&page={page}"
+            url = f"{BASE_URL}/api/crm/boards/{board_id}/items?limit={PAGE_LIMIT}&page={page}"
             response = requests.get(url, headers=HEADERS)
             
             if response.status_code != 200:
