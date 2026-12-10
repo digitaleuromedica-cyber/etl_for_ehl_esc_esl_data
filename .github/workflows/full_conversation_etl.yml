@@ -2,10 +2,8 @@ name: Full Conversation ESC ESL EHL to BigQuery ETL
 
 on:
   schedule:
-    # Berjalan harian jam 22:05 UTC (05:05 WIB).
-    # Sengaja hanya mengambil 1 script agar tidak membebani
-    # workflow utama (Cekat/ERP/GoApp) yang berjalan ~19:37-19:39 UTC.
-    - cron: '5 22 * * *'
+    # Berjalan harian setiap jam 23:50 UTC (06:50 WIB)
+    - cron: '50 23 * * *'
 
   # Supaya bisa dijalankan manual dari UI GitHub
   workflow_dispatch:
