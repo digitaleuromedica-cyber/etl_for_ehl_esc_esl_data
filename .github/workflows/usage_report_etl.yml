@@ -2,8 +2,8 @@ name: Usage Report ETL
 
 on:
   schedule:
-    # Setiap hari 20:30 UTC = 03:30 WIB
-    - cron: '30 20 * * *'
+    # Berjalan harian setiap jam 23:02 UTC (06:02 WIB)
+    - cron: '2 23 * * *'
 
   workflow_dispatch:
     inputs:
