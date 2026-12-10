@@ -2,7 +2,8 @@ name: Customer History Category to BigQuery ETL
 
 on:
   schedule:
-    - cron: '10 20 * * *'
+    # Berjalan harian setiap jam 23:02 UTC (06:02 WIB)
+    - cron: '2 23 * * *'
 
   workflow_dispatch:
 
